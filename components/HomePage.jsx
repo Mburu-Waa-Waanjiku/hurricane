@@ -1,294 +1,536 @@
-"use client"
+'use client';
 
-import React, { useRef } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Image from 'next/image';
-import ContactHurricane from './ContactHurricane'
+import React from 'react';
 import Link from 'next/link';
-import {homeData} from '../data/homeData'
+import Image from 'next/image';
+import Header from './Header';
+import ContactHurricane from './ContactHurricane';
+import { products } from '../data/products';
+import { companyData } from '../data/companyData';
+import {
+    ShoppingBag,
+    ArrowRight,
+    ShieldCheck,
+    PackageCheck,
+    TrendingUp,
+    Award,
+    CheckCircle2,
+    Factory,
+    Building2,
+    Sparkles,
+} from 'lucide-react';
 
-const LandingPage = () => {
-  const heroRef = useRef(null);
-  const videoRef = useRef(null);
-  const softwareRef = useRef(null);
-  const productRef = useRef(null);
+// ─── Hero Section ─────────────────────────────────────────────────────────────
 
+function HeroSection() {
+    return (
+        <section className="pt-20 min-h-screen bg-white relative overflow-hidden">
 
-  const scroll = (ref, direction) => {
-    if (ref.current) {
-      const scrollAmount = direction === 'left' ? -350 : 350;
-      ref.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  };
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10">
 
-  const handleNavigation = (link) => {
-    if (link.startsWith('#')) {
-      const element = document.querySelector(link);
-      element?.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      window.location.href = link;
-    }
-  };
+                {/* ── HERO TITLE CARD: blurred background image + overlaid text ── */}
+                <div className="relative rounded-3xl overflow-hidden mb-12 min-h-[420px] sm:min-h-[500px] flex flex-col justify-end">
 
-  const CarouselButton = ({ direction, onClick }) => (
-    <button
-      onClick={onClick}
-      className="absolute top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-50 p-2 rounded-full shadow-sm transition-all border border-gray-200"
-      style={{ [direction === 'prev' ? 'left' : 'right']: '-16px' }}
-      aria-label={direction}
-    >
-      {direction === 'prev' ? 
-        <ChevronLeft className="w-4 h-4 text-gray-700" /> : 
-        <ChevronRight className="w-4 h-4 text-gray-700" />
-      }
-    </button>
-  );
+                    {/* Blurred background image */}
+                    <Image
+                        src="/packaging/Custom_Logo_Restaurant_Food_Delivery_Take_Out_Paper_Bag_Design_Your_Own_Logo_Takeaway_Carry_Flat_Handle_Paper_Bag_By_Hurricane.webp"
+                        alt="Hurricane Food Packaging Hero"
+                        fill
+                        priority
+                        className="object-cover"
+                        style={{ filter: 'blur(3px)', transform: 'scale(1.05)' }}
+                        sizes="100vw"
+                    />
 
-  return (
-    <div className="min-h-screen bg-white" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}>
-      {/* Minimalist Header */}
-      <div className='px-4 py-3 flex justify-between items-center'>
-        <div className=''><span className='font-humane text-5xl'>H</span><span className='text-2xl font-bold'>urricane</span></div>
-        <div className='flex relative hidden lg:block overflow-hidden h-9 w-9'>
-          <Image 
-            alt='Hurricane'
-            fill
-            className='rounded-lg'
-            src="/h.png"
-          />
-        </div>
-        <div className='opacity-0'><span className='font-humane text-5xl'>H</span><span className='text-2xl font-bold'>urricane</span></div>
-        <ContactHurricane/>
-      </div>
-      {/* Hero Carousel Section */}
-      <section className="pb-16  px-4 md:px-8">
-        <div className="max-w-7xl mx-auto relative">
-          <div 
-            ref={heroRef}
-            className="flex overflow-x-auto gap-5 scroll-smooth snap-x snap-mandatory hide-scrollbar pb-4"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            {homeData.hero.map((slide, idx) => (
-              <div key={idx} className="flex-shrink-0 w-full md:w-[450px] snap-center">
-                <div className="relative rounded-lg overflow-hidden shadow-sm border border-gray-100 h-72">
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url(${slide.image})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center'
-                    }}
-                  />
-                  <div className="relative h-full flex flex-col items-center justify-center text-white px-8 text-center">
-                    <h2 className="text-2xl font-normal mb-2 tracking-tight">{slide.title}</h2>
-                    <p className="text-xs leading-relaxed opacity-90 font-light mb-4">{slide.description}</p>
-                    <button 
-                      onClick={() => handleNavigation(slide.link)}
-                      className="px-6 py-2 rounded border border-white text-sm font-normal transition-colors hover:bg-white/10 backdrop-blur-sm"
-                    >
-                      Explore
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <CarouselButton direction="prev" onClick={() => scroll(heroRef, 'left')} />
-          <CarouselButton direction="next" onClick={() => scroll(heroRef, 'right')} />
-        </div>
-      </section>
+                    {/* Dark overlay so text is legible */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
 
-      {/* Learn Marketing Tips Section */}
-      <section className="py-16 px-4 md:px-8">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-2xl font-normal mb-8 tracking-tight text-black">
-            Learn Marketing 
-          </h2>
-          
-          <div className="relative">
-            <div 
-              ref={videoRef}
-              className="flex overflow-x-auto gap-4 scroll-smooth snap-x snap-mandatory hide-scrollbar pb-4"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {homeData.videos.map((video, idx) => (
-                <div key={idx} className="flex-shrink-0 w-48 snap-center">
-                  <div className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-shadow">
-                    <div className="relative bg-black" style={{ paddingBottom: '177.78%' }}>
-                      <div className="absolute inset-0 flex items-center justify-center text-white">
-                        <div className="text-center p-3">
-                          <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center border border-white/20">
-                            <svg className="w-5 h-5" fill="white" viewBox="0 0 24 24">
-                              <path d="M8 5v14l11-7z"/>
-                            </svg>
-                          </div>
-                          <p className="text-[10px] opacity-60 font-light">TikTok</p>
+                    {/* Title content overlaid */}
+                    <div className="relative z-10 p-8 sm:p-12 lg:p-16 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+
+                        {/* Left: headline + subtitle */}
+                        <div className="max-w-2xl">
+                            <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange-300 mb-4">
+                                — Custom Food Branding Solutions
+                            </p>
+                            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.0] mb-6">
+                                Elevate Your<br />
+                                <span className="text-[#f47a51]">Food Brand</span><br />
+                                with Bold<br />Packaging
+                            </h1>
+                            <p className="text-base text-gray-200 max-w-md leading-relaxed">
+                                Hurricane Food Packaging empowers restaurants, cafés, and ready-food businesses to launch premium branded packaging with low MOQs and zero hidden setup fees.
+                            </p>
                         </div>
-                      </div>
+
+                        {/* Right: CTA + stats */}
+                        <div className="flex flex-col gap-3 lg:items-end shrink-0">
+                            <Link
+                                href="/shop"
+                                className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-[#db532a] text-white font-bold text-base shadow-lg shadow-orange-900/40 hover:bg-[#c2441f] transition-all hover:scale-[1.02] active:scale-[0.98]"
+                            >
+                                <ShoppingBag className="w-5 h-5" />
+                                <span>Shop Catalogue</span>
+                                <ArrowRight className="w-4 h-4" />
+                            </Link>
+                            <Link
+                                href="/about"
+                                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-white/15 backdrop-blur-sm hover:bg-white/25 text-white font-semibold text-base border border-white/30 transition-all"
+                            >
+                                Our Story &amp; Mission
+                            </Link>
+
+                            {/* Quick trust stats */}
+                            <div className="flex items-center gap-6 mt-2">
+                                <div className="text-center">
+                                    <p className="text-xl font-extrabold text-[#f47a51]">Low MOQ</p>
+                                    <p className="text-[11px] text-gray-300 font-medium uppercase tracking-wider">Entry Barrier</p>
+                                </div>
+                                <div className="w-px h-10 bg-white/30" />
+                                <div className="text-center">
+                                    <p className="text-xl font-extrabold text-white">100%</p>
+                                    <p className="text-[11px] text-gray-300 font-medium uppercase tracking-wider">Food Safe</p>
+                                </div>
+                                <div className="w-px h-10 bg-white/30" />
+                                <div className="text-center">
+                                    <p className="text-xl font-extrabold text-[#f47a51]">Ruiru</p>
+                                    <p className="text-[11px] text-gray-300 font-medium uppercase tracking-wider">Factory</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div className="p-3">
-                      <p className="text-[11px] text-gray-700 mb-2 line-clamp-2 leading-relaxed font-light">{video.description}</p>
-                      <button 
-                        onClick={() => window.location.href = video.blogUrl}
-                        className="w-full px-3 py-1.5 rounded border text-[11px] font-normal transition-colors hover:bg-gray-50"
-                        style={{ borderColor: 'rgb(230, 71, 31)', color: 'rgb(230, 71, 31)' }}
-                      >
-                        Read Article
-                      </button>
-                    </div>
-                  </div>
                 </div>
-              ))}
-            </div>
-            <CarouselButton direction="prev" onClick={() => scroll(videoRef, 'left')} />
-            <CarouselButton direction="next" onClick={() => scroll(videoRef, 'right')} />
-          </div>
-        </div>
-      </section>
 
-      {/* Marketing Software Section */}
-      <section id="marketing-softwares" className="py-16 px-4 md:px-8 bg-gray-50/30">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-2xl font-normal mb-8 tracking-tight text-black">
-            Marketing Software
-          </h2>
-          
-          <div className="relative">
-            <div 
-              ref={softwareRef}
-              className="flex overflow-x-auto gap-4 scroll-smooth snap-x snap-mandatory hide-scrollbar pb-4"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {homeData.software.map((item, idx) => (
-                <div key={idx} className="flex-shrink-0 w-72 snap-center">
-                  <div 
-                    className="relative rounded-lg shadow-sm h-48 flex flex-col justify-between border border-gray-100 hover:shadow-md transition-shadow overflow-hidden group"
-                  >
-                    {/* Background Image */}
-                    <div 
-                      className="absolute inset-0 bg-cover bg-center transition-transform duration-300 group-hover:scale-105"
-                      style={{ backgroundImage: `url(${item.image})` }}
-                    />
-                    
-                    {/* Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20" />
-                    
-                    {/* Content */}
-                    <div className="relative z-10 p-6 flex flex-col justify-end gap-5 h-full">
-                      <h3 className="text-2xl font-normal text-white tracking-tight drop-shadow-lg">
-                        {item.title}
-                      </h3>
-                      <button 
-                        onClick={() => window.location.href = item.url}
-                        className="px-5 py-2 rounded border border-white text-sm font-normal transition-colors hover:bg-white hover:text-gray-900 self-start text-white"
-                      >
-                        Read More
-                      </button>
-                    </div>
-                  </div>
+                {/* Product category strip */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {[
+                        { src: '/packaging/bulk-fry-paper.webp',       label: 'Greaseproof', sub: 'Pouches & Wrappers' },
+                        { src: '/packaging/burger-boxes.PNG',           label: 'Food Boxes',  sub: 'Burger & Cake Boxes' },
+                        { src: '/packaging/coffee-cups.png',            label: 'Cups',        sub: 'Sleeves & Double-Wall' },
+                    ].map((item, i) => (
+                        <div key={i} className="relative rounded-2xl overflow-hidden h-40 bg-gray-100 group">
+                            <Image
+                                src={item.src}
+                                alt={item.label}
+                                fill
+                                className="object-cover group-hover:scale-105 transition-transform duration-500"
+                                sizes="(max-width: 640px) 100vw, 33vw"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                            <div className="absolute bottom-4 left-4 text-white">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-orange-300">{item.label}</p>
+                                <p className="text-sm font-bold">{item.sub}</p>
+                            </div>
+                        </div>
+                    ))}
                 </div>
-              ))}
             </div>
-            <CarouselButton direction="prev" onClick={() => scroll(softwareRef, 'left')} />
-            <CarouselButton direction="next" onClick={() => scroll(softwareRef, 'right')} />
-          </div>
-        </div>
-      </section>
+        </section>
+    );
+}
 
-      {/* Marketing Products Section */}
-      <section id="marketing-products" className="py-16 px-4 md:px-8">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-2xl font-normal mb-8 tracking-tight text-black">
-            Marketing Products
-          </h2>
-          
-          <div className="relative">
-            <div 
-              ref={productRef}
-              className="flex overflow-x-auto gap-4 scroll-smooth snap-x snap-mandatory hide-scrollbar pb-4"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {homeData.products.map((item, idx) => (
-                <div key={idx} className="flex-shrink-0 w-72 snap-center">
-                  <div 
-                    className="relative rounded-lg shadow-sm h-48 flex flex-col justify-between border border-gray-100 hover:shadow-md transition-shadow overflow-hidden group"
-                  >
-                    {/* Background Image */}
-                    <div 
-                      className="absolute inset-0 bg-cover bg-center transition-transform duration-300 group-hover:scale-105"
-                      style={{ backgroundImage: `url(${item.image})` }}
-                    />
-                    
-                    {/* Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20" />
-                    
-                    {/* Content */}
-                    <div className="relative z-10 p-6 flex flex-col justify-end gap-5 h-full">
-                      <h3 className="text-2xl font-normal text-white tracking-tight drop-shadow-lg">
-                        {item.title}
-                      </h3>
-                      <button 
-                        onClick={() => window.location.href = item.url}
-                        className="px-5 py-2 rounded border border-white text-sm font-normal transition-colors hover:bg-white hover:text-gray-900 self-start text-white"
-                      >
-                        Learn More
-                      </button>
+// ─── Services Section (magazine grid) ────────────────────────────────────────
+
+function ServicesSection() {
+    const services = [
+        {
+            icon: TrendingUp,
+            title: 'Zero High-MOQ Barriers',
+            description: 'Start custom branding with low risk and minimal upfront capital. No need to order 50,000 units.',
+            image: '/packaging/CUSTOM-BRANDED-A3-GREASEPROOF-SHEET.jpg',
+        },
+        {
+            icon: Award,
+            title: 'Premium Brand Perception',
+            description: 'Present your business as an established premium brand from your very first customer interaction.',
+            image: '/packaging/coffee-cups.png',
+        },
+        {
+            icon: ShieldCheck,
+            title: '100% Greaseproof & Safe',
+            description: 'Food-grade pouches, wrappers, and bags keep oil contained and customers thoroughly impressed.',
+            image: '/packaging/custom-french-fries-sleeves.webp',
+        },
+    ];
+
+    return (
+        <section className="py-20 bg-gray-50">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Section header */}
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                    <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#db532a] mb-2">What We Do</p>
+                        <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
+                            End-to-End Custom<br />Food Packaging
+                        </h2>
                     </div>
-                  </div>
+                    <p className="text-sm text-gray-500 max-w-xs leading-relaxed">
+                        From design and print to delivery — we handle branded food packaging manufacturing specifically for ambitious food businesses.
+                    </p>
                 </div>
-              ))}
+
+                {/* Magazine-style 3-column grid */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {services.map((svc, i) => {
+                        const Icon = svc.icon;
+                        return (
+                            <div
+                                key={i}
+                                className="group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-orange-200 hover:shadow-xl transition-all duration-300 flex flex-col"
+                            >
+                                {/* Image top */}
+                                <div className="relative h-52 overflow-hidden bg-gray-100">
+                                    <Image
+                                        src={svc.image}
+                                        alt={svc.title}
+                                        fill
+                                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                                        sizes="(max-width: 768px) 100vw, 33vw"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                                </div>
+                                {/* Content bottom */}
+                                <div className="p-6 flex-1 flex flex-col">
+                                    <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#db532a] flex items-center justify-center mb-4">
+                                        <Icon className="w-5 h-5" />
+                                    </div>
+                                    <h3 className="text-lg font-bold text-gray-900 mb-2">{svc.title}</h3>
+                                    <p className="text-sm text-gray-600 leading-relaxed">{svc.description}</p>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
-            <CarouselButton direction="prev" onClick={() => scroll(productRef, 'left')} />
-            <CarouselButton direction="next" onClick={() => scroll(productRef, 'right')} />
-          </div>
-        </div>
-      </section>
+        </section>
+    );
+}
 
-      {/* Footer */}
-      <footer className="relative py-20 px-4 md:px-8 mt-16 overflow-hidden">
-        {/* Gradient Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
-        
-        {/* Subtle Pattern Overlay */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute inset-0" style={{
-            backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)',
-            backgroundSize: '32px 32px'
-          }} />
-        </div>
-        
-        {/* Content */}
-        <div className="max-w-4xl mx-auto text-center relative z-10">
-          <h3 className="text-3xl md:text-4xl font-light text-white mb-4 tracking-tight">
-            Ready to transform your marketing?
-          </h3>
-          <p className="text-gray-400 text-sm md:text-base mb-10 font-light max-w-2xl mx-auto">
-            Let's create something exceptional together. Get in touch to start your journey.
-          </p>
-          <ContactHurricane view={"footer"}/>
-          
-          {/* Divider */}
-          <div className="mt-16 pt-8 border-t border-white/10">
-            <p className="text-xs text-gray-500 font-light">
-              © 2024 Your Marketing Business. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </footer>
+// ─── New Products / Catalog Section ──────────────────────────────────────────
 
-      <style jsx>{`
-        .hide-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .line-clamp-2 {
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-      `}</style>
-    </div>
-  );
+function NewProductsSection() {
+    const featured = products.slice(0, 6);
+
+    return (
+        <section className="py-20 bg-white">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#db532a] mb-1">New Products</p>
+                        <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
+                            High Quality Packaging
+                        </h2>
+                    </div>
+                    <Link
+                        href="/shop"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-[#db532a] hover:text-[#b53e19] transition-colors"
+                    >
+                        <span>View All Products</span>
+                        <ArrowRight className="w-4 h-4" />
+                    </Link>
+                </div>
+
+                {/* Product image grid — same style as reference image */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4">
+                    {featured.map((item, i) => (
+                        <Link
+                            key={item.id}
+                            href="/shop"
+                            className={`group relative bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 hover:border-orange-200 hover:shadow-lg transition-all ${
+                                i === 0 ? 'row-span-2' : ''
+                            }`}
+                        >
+                            <div className={`relative overflow-hidden ${i === 0 ? 'h-80 sm:h-full min-h-[300px]' : 'h-48'} bg-gray-100`}>
+                                <Image
+                                    src={item.fallbackImage || item.image || '/h.png'}
+                                    alt={item.name}
+                                    fill
+                                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                                {item.variants?.[0]?.isBestSeller && (
+                                    <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#db532a] text-white text-[10px] font-bold flex items-center gap-1 shadow">
+                                        <Sparkles className="w-2.5 h-2.5" /> Best Seller
+                                    </span>
+                                )}
+                                <div className="absolute bottom-3 left-3 right-3 text-white">
+                                    <p className="text-[10px] font-semibold text-orange-300 uppercase tracking-wider">{item.category}</p>
+                                    <h3 className="text-sm font-bold leading-snug line-clamp-2">{item.name}</h3>
+                                    {item.variants?.[0]?.pricePerUnit != null && (
+                                        <p className="text-xs font-bold text-orange-200 mt-0.5">
+                                            From KSh {item.variants[0].pricePerUnit}/pc
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+
+                {/* Guided CTA banner */}
+                <div className="mt-12 p-8 rounded-3xl bg-gradient-to-r from-gray-900 via-gray-800 to-[#2b1008] text-white relative overflow-hidden shadow-xl">
+                    <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
+                        <div className="space-y-2 text-center lg:text-left">
+                            <span className="px-3 py-1 rounded-full bg-orange-500/20 text-orange-400 text-xs font-bold uppercase tracking-wider">
+                                Brands that thrive invest in custom packaging
+                            </span>
+                            <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                                Let Us Help Bring Your Vision to Life
+                            </h3>
+                            <p className="text-gray-300 text-sm max-w-xl">
+                                Browse our interactive catalogue, filter by category, select branding options, and get instant pricing with transparent MOQs.
+                            </p>
+                        </div>
+                        <Link
+                            href="/shop"
+                            className="px-8 py-4 rounded-xl bg-[#db532a] hover:bg-[#c2441f] text-white font-bold text-base shadow-lg transition-all hover:scale-105 flex items-center gap-3 shrink-0"
+                        >
+                            <ShoppingBag className="w-5 h-5" />
+                            <span>Go to Product Catalogue</span>
+                            <ArrowRight className="w-5 h-5" />
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+// ─── Rewards / Partners Strip ─────────────────────────────────────────────────
+
+function PartnerStrip() {
+    return (
+        <section className="py-10 bg-[#db532a] overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-200 mb-1">Hurricane Rewards</p>
+                    <h3 className="text-2xl font-extrabold text-white leading-tight">
+                        Direct Partnerships &amp;<br />Custom Packaging Sustain
+                    </h3>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-4">
+                    <Link
+                        href="/about"
+                        className="px-6 py-3 rounded-xl bg-white text-[#db532a] font-bold text-sm hover:bg-orange-50 transition-all shadow"
+                    >
+                        About Hurricane
+                    </Link>
+                    <ContactHurricane view="whatsapp" />
+                </div>
+            </div>
+        </section>
+    );
+}
+
+// ─── Facilities Section ───────────────────────────────────────────────────────
+
+function FacilitiesSection() {
+    return (
+        <section className="py-16 bg-white">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    {/* Manufacturing card with image bg */}
+                    <div className="relative rounded-3xl overflow-hidden min-h-[220px] group">
+                        <Image
+                            src="/packaging/EverythingBurger.jpg"
+                            alt="Manufacturing facility"
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-700"
+                            sizes="50vw"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
+                        <div className="absolute bottom-6 left-6 right-6 text-white">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#db532a] text-white text-xs font-bold mb-3">
+                                <Factory className="w-3.5 h-3.5" /> Manufacturing Facility
+                            </div>
+                            <h4 className="font-bold text-lg">Food Service Excellence</h4>
+                            <p className="text-xs text-gray-300 mt-1">
+                                Located in <strong className="text-white">Ruiru</strong>. Equipped with modern food-grade printing &amp; pouch cutting machinery.
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Food Processing card */}
+                    <div className="relative rounded-3xl overflow-hidden min-h-[220px] group">
+                        <Image
+                            src="/packaging/food-boxes.png"
+                            alt="Food packaging and agriculture"
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-700"
+                            sizes="50vw"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
+                        <div className="absolute bottom-6 left-6 right-6 text-white">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-800 text-white text-xs font-bold mb-3">
+                                <Building2 className="w-3.5 h-3.5" /> Head Office
+                            </div>
+                            <h4 className="font-bold text-lg">Food Processing &amp; Packaging</h4>
+                            <p className="text-xs text-gray-300 mt-1">
+                                Located in <strong className="text-white">Ruiru Town, Nyongo Plaza</strong>. Open for order consultations and artwork pickups.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+// ─── Testimonials ─────────────────────────────────────────────────────────────
+
+function TestimonialsSection() {
+    const clients = [
+        {
+            name: 'Bella Pizza',
+            category: 'Pizza & Wings',
+            logo: '/clients/bella-pizza.png',
+            darkBg: false,
+        },
+        {
+            name: 'Bowl Restaurant',
+            category: 'Bowls & Tumblers',
+            logo: '/clients/bowl-restaurant.png',
+            darkBg: false,
+        },
+        {
+            name: 'Hashkies',
+            category: 'Kitchen & Takeaway',
+            logo: '/clients/hashkies.png',
+            darkBg: true,
+        },
+        {
+            name: 'Kaya Burgers',
+            category: 'Burgers & Fries',
+            logo: '/clients/kaya-burgers.png',
+            darkBg: false,
+        },
+        {
+            name: 'Knead Artisan',
+            category: 'Artisan Bakery & Juice',
+            logo: null,
+            darkBg: false,
+        },
+        {
+            name: 'Kraft Beverages',
+            category: 'Juices & Beverages',
+            logo: '/clients/kraft-beverages.png',
+            darkBg: true,
+        },
+        {
+            name: 'The Urban Loft',
+            category: 'Café & Beyond Food',
+            logo: '/clients/the-urban-loft.png',
+            darkBg: false,
+        },
+    ];
+
+    return (
+        <section className="py-20 bg-gray-50 border-t border-gray-100">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="text-center max-w-2xl mx-auto mb-12">
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#db532a] mb-2">Proven Track Record</p>
+                    <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
+                        Our Experience &amp; Client Portfolio
+                    </h2>
+                    <p className="mt-4 text-sm text-gray-500 leading-relaxed">
+                        Brands partnering with Hurricane Food Packaging to stand out with custom branded packaging.
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+                    {clients.map((client, idx) => (
+                        <div
+                            key={idx}
+                            className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-lg hover:border-orange-200 transition-all flex flex-col group"
+                        >
+                            <div
+                                className={`relative h-44 flex items-center justify-center p-6 ${
+                                    client.darkBg ? 'bg-black' : 'bg-white'
+                                }`}
+                            >
+                                {client.logo ? (
+                                    <div className="relative w-full h-full">
+                                        <Image
+                                            src={client.logo}
+                                            alt={`${client.name} logo`}
+                                            fill
+                                            className="object-contain group-hover:scale-105 transition-transform duration-500"
+                                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="w-full h-full flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-orange-200 bg-orange-50/60 px-4 text-center group-hover:scale-105 transition-transform duration-500">
+                                        <span className="font-humane text-4xl text-[#db532a] leading-none tracking-wide">
+                                            KA
+                                        </span>
+                                        <span className="mt-1 text-xs font-extrabold uppercase tracking-[0.18em] text-gray-900">
+                                            Knead Artisan
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+                            <div className="p-5 border-t border-gray-100 flex-1 flex flex-col justify-between bg-white">
+                                <div>
+                                    <h3 className="font-bold text-gray-900 text-base">{client.name}</h3>
+                                    <p className="text-xs text-[#db532a] font-semibold mt-0.5">{client.category}</p>
+                                </div>
+                                <div className="mt-4 pt-3 border-t border-gray-100 flex items-center gap-2 text-xs font-medium text-gray-400">
+                                    <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0" />
+                                    <span>Verified Hurricane Partner</span>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+// ─── Footer ───────────────────────────────────────────────────────────────────
+
+function Footer() {
+    return (
+        <footer className="bg-gray-900 text-white py-12 px-4 sm:px-6 lg:px-8 border-t border-gray-800">
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+                <div className="space-y-1 text-center md:text-left">
+                    <div className="flex items-center justify-center md:justify-start gap-2">
+                        <span className="font-humane text-4xl text-[#db532a]">H</span>
+                        <span className="font-bold text-xl tracking-tight">Hurricane Food Packaging</span>
+                    </div>
+                    <p className="text-xs text-gray-400">
+                        Empowering bold brands with progressive, sustainable food branding solutions. Founded 2025.
+                    </p>
+                </div>
+                <div className="flex items-center gap-4">
+                    <ContactHurricane view="footer" />
+                </div>
+            </div>
+            <div className="max-w-7xl mx-auto mt-8 pt-6 border-t border-gray-800 text-center text-xs text-gray-500">
+                © {new Date().getFullYear()} Hurricane Food Packaging. All rights reserved. Ruiru, Kenya.
+            </div>
+        </footer>
+    );
+}
+
+// ─── Main Export ──────────────────────────────────────────────────────────────
+
+const HomePage = () => {
+    return (
+        <div className="min-h-screen bg-white text-gray-900 font-sans">
+            <Header />
+            <HeroSection />
+            <PartnerStrip />
+            <ServicesSection />
+            <NewProductsSection />
+            <FacilitiesSection />
+            <TestimonialsSection />
+            <Footer />
+        </div>
+    );
 };
 
-export default LandingPage;
+export default HomePage;

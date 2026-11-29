@@ -1,296 +1,260 @@
 'use client';
 
+import React, { useState } from 'react';
 import Image from 'next/image';
-import { useState, useEffect, useRef } from 'react';
-import { FaShoppingCart, FaHeart, FaShareAlt, FaSpinner, FaWhatsapp } from 'react-icons/fa';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MessageCircle,
+  CheckCircle2,
+  Sparkles,
+  PhoneCall,
+  Tag
+} from 'lucide-react';
+import { companyData } from '../data/companyData';
 
-// Helper function to format currency (replace with your preferred method if needed)
-const formatCurrency = (amount) => {
-  return `KSH ${amount.toLocaleString('en-KE')}`;
-};
+const ProductCard = ({ product }) => {
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+  const selectedVariant = product.variants[selectedVariantIdx] || product.variants[0];
+  const [bundleQuantity, setBundleQuantity] = useState(1);
 
-export default function ProductCard({ product }) {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [isHovering, setIsHovering] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isFavorite, setIsFavorite] = useState(false); // Basic state, logic needed
-  const [isInCart, setIsInCart] = useState(false);   // Basic state, logic needed
-  const [isAddingToCart, setIsAddingToCart] = useState(false); // For loading state
-  const [showFavToast, setShowFavToast] = useState(false);
-  const [favToastMessage, setFavToastMessage] = useState('');
-  const [showCartToast, setShowCartToast] = useState(false);
-  const [cartToastMessage, setCartToastMessage] = useState('');
-  const sliderRef = useRef(null); // Ref for slider
-  const [dragPosition, setDragPosition] = useState(0);
-  const [touchStart, setTouchStart] = useState(0);
-  const [touchEnd, setTouchEnd] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
+  const isQuoteOnly = product.quoteOnly || selectedVariant.pricePerUnit === null;
 
-  const images = product.images && product.images.length > 0 ? product.images : ['/placeholder.jpg'];
+  // Compute active pricing, handling tier pricing and null bundle prices
+  const getPricingInfo = () => {
+    if (isQuoteOnly) return { unitPrice: null, bundlePrice: null };
 
-  const hasDiscount = product.discounts?.seasonal?.percentage > 0;
-  const discountedPrice = hasDiscount
-    ? product.priceBase * (1 - product.discounts.seasonal.percentage / 100)
-    : product.priceBase;
-
-  // Image cycling - REMOVED automatic transition
-  /*
-  useEffect(() => {
-    if (images.length > 1 && !isHovering) {
-      const intervalId = setInterval(() => {
-        nextImage();
-      }, 3000);
-      return () => clearInterval(intervalId);
+    if (!selectedVariant.tierPricing) {
+      const hasBundle = selectedVariant.bundlePrice != null;
+      return {
+        unitPrice: selectedVariant.pricePerUnit,
+        bundlePrice: hasBundle ? selectedVariant.bundlePrice * bundleQuantity : null
+      };
     }
-  }, [images, isHovering]);
-  */
 
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    setIsLoading(true); // Show loading state briefly on change
+    const tier =
+      selectedVariant.tierPricing.find(
+        (t) => bundleQuantity >= t.minBundles && bundleQuantity <= t.maxBundles
+      ) || selectedVariant.tierPricing[selectedVariant.tierPricing.length - 1];
+
+    return {
+      unitPrice: tier.pricePerUnit,
+      bundlePrice: tier.bundlePrice * bundleQuantity,
+      tierLabel: tier.label
+    };
   };
 
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
-    setIsLoading(true); // Show loading state briefly on change
+  const pricingInfo = getPricingInfo();
+
+  // Build the WhatsApp inquiry message with full product context
+  const handleWhatsAppInquiry = () => {
+    const variantInfo = isQuoteOnly
+      ? `${selectedVariant.type} - Custom Size / Quote Required`
+      : `${selectedVariant.type} @ KSh ${pricingInfo.unitPrice?.toFixed(1)} per piece`;
+
+    const moqInfo = selectedVariant.moqText;
+
+    const bundleInfo = isQuoteOnly
+      ? 'Custom quantity — awaiting your specs'
+      : `${bundleQuantity} bundle(s) / pack(s) — Est. Total: KSh ${pricingInfo.bundlePrice?.toLocaleString()}`;
+
+    const tierInfo = selectedVariant.tierPricing
+      ? `\n- *Volume Tier Selected*: ${pricingInfo.tierLabel || selectedVariant.tierPricing[0].label}`
+      : '';
+
+    const message =
+      `Hello Hurricane Food Packaging! 👋
+
+I'm interested in the following product and would like to inquire / receive a quote:
+
+🛍️ *Product*: ${product.name}
+📐 *Size / Specs*: ${product.size}
+🎨 *Branding Option*: ${variantInfo}${tierInfo}
+📦 *MOQ / Packaging*: ${moqInfo}
+🔢 *Quantity Needed*: ${bundleInfo}
+
+Could you please confirm availability, turnaround time, and any artwork requirements?
+
+Thank you!`;
+
+    const encoded = encodeURIComponent(message);
+    window.open(`https://wa.me/${companyData.whatsappNumber}?text=${encoded}`, '_blank');
   };
 
-  // --- Placeholder Handlers --- 
-  const handleFavoriteClick = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const newState = !isFavorite;
-    setIsFavorite(newState);
-    setFavToastMessage(newState ? 'Added to favorites' : 'Removed from favorites');
-    setShowFavToast(true);
-    setTimeout(() => setShowFavToast(false), 2000);
-    // TODO: Implement actual favorite logic (e.g., update context, API call)
-  };
-
-  const handleCartClick = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (isAddingToCart) return;
-
-    setIsAddingToCart(true);
-    // Simulate API call/logic
-    setTimeout(() => {
-      const newState = !isInCart;
-      setIsInCart(newState);
-      setCartToastMessage(newState ? 'Added to cart' : 'Removed from cart');
-      setShowCartToast(true);
-      setIsAddingToCart(false);
-      setTimeout(() => setShowCartToast(false), 2000);
-      // TODO: Implement actual cart logic (e.g., update context, API call)
-    }, 500); 
-  };
-
-  const handleShare = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    alert('Share functionality to be implemented.');
-    // TODO: Implement actual share logic
-  };
-
-  // --- Touch Handlers for Swipe --- 
-  const handleTouchStart = (e) => {
-    setTouchStart(e.targetTouches[0].clientX);
-    setIsDragging(true);
-    setDragPosition(0); // Reset drag position on new touch
-  };
-
-  const handleTouchMove = (e) => {
-    if (!isDragging) return;
-    setTouchEnd(e.targetTouches[0].clientX);
-    const diff = touchStart - e.targetTouches[0].clientX;
-    // Allow some drag visualization, limit if needed
-    setDragPosition(diff);
-  };
-
-  const handleTouchEnd = () => {
-    if (!isDragging) return;
-    setIsDragging(false);
-    const minSwipeDistance = 50; // Minimum distance for a swipe
-
-    if (Math.abs(touchStart - touchEnd) > minSwipeDistance) {
-      if (touchStart - touchEnd > 0) { // Swiped left
-        nextImage();
-      } else { // Swiped right
-        prevImage();
-      }
-    }
-    // Reset visual drag offset after swipe action or if swipe is too short
-    setDragPosition(0);
-  };
-  // --- End Touch Handlers ---
-
-  // Placeholder for quote button action
-  const handleGetQuote = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    // Construct WhatsApp message link (basic example)
-    const phoneNumber = "254704065652"; // Replace with your actual WhatsApp number
-    const message = encodeURIComponent(`Hi, I'm interested in getting a quote for ${product.name}`);
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
-    window.open(whatsappUrl, '_blank');
-    // alert(`Get a quote for: ${product.name}`);
-    // TODO: Implement more robust quote logic if needed
-  };
+  const variantCount = product.variants.length;
+  const gridCols =
+    variantCount === 1 ? 'grid-cols-1' :
+      variantCount === 2 ? 'grid-cols-2' :
+        'grid-cols-3';
 
   return (
-    <div className="relative bg-white px-2 pt-2 pb-4 rounded-3xl group flex flex-col h-full">
-      {/* Product Image Slider */}
-      <div 
-            className="relative aspect-square rounded-3xl overflow-hidden bg-gray-100"
-            ref={sliderRef}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-            onMouseEnter={() => setIsHovering(true)}
-            onMouseLeave={() => setIsHovering(false)}
-          >
-            {/* Loading Animation */}
-            <AnimatePresence>
-              {isLoading && (
-                <motion.div
-                  initial={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute inset-0 bg-gradient-to-r from-gray-200 to-gray-300 animate-pulse"
-                />
-              )}
-            </AnimatePresence>
+    <div className="bg-white rounded-3xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative">
 
-            <div 
-              className="flex transition-transform duration-300 ease-out h-full"
-              style={{ 
-                transform: `translateX(${-100 * currentImageIndex}%) translateX(${-dragPosition}px)`,
-              }}
-            >
-              {product.images.map((image, index) => (
-                <div 
-                  key={index}
-                  className="min-w-full h-full relative flex-shrink-0"
-                >
-                  <Image
-                    src={image}
-                    alt={`${product.name} - Image ${index + 1}`}
-                    fill
-                    className="object-cover"
-                    onLoadingComplete={() => setIsLoading(false)}
-                  />
-                </div>
-              ))}
-            </div>
-            
-            {/* Navigation controls - Now only visible on hover */}
-            {product.images.length > 1 && (
-              <>
-                <AnimatePresence>
-                  {isHovering && (
-                    <motion.button
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        prevImage();
-                      }}
-                      className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 p-1 rounded-full text-white hover:bg-black/70 transition-colors z-10"
-                      aria-label="Previous image"
-                    >
-                      <ChevronLeft className="w-6 h-6" />
-                    </motion.button>
-                  )}
-                </AnimatePresence>
-                
-                <AnimatePresence>
-                  {isHovering && (
-                    <motion.button
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        nextImage();
-                      }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 p-1 rounded-full text-white hover:bg-black/70 transition-colors z-10"
-                      aria-label="Next image"
-                    >
-                      <ChevronRight className="w-6 h-6" />
-                    </motion.button>
-                  )}
-                </AnimatePresence>
-              </>
+      {/* Product Image */}
+      <div>
+        <div className="relative h-52 w-full bg-gray-100 overflow-hidden">
+          <Image
+            src={product.fallbackImage}
+            alt={product.name}
+            fill
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+          <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-white text-[11px] font-semibold">
+              {product.category}
+            </span>
+            {selectedVariant.isBestSeller && (
+              <span className="px-2.5 py-1 rounded-full bg-[#db532a] text-white text-[11px] font-bold flex items-center gap-1 shadow">
+                <Sparkles className="w-3 h-3" /> Best Seller
+              </span>
             )}
+            {isQuoteOnly && (
+              <span className="px-2.5 py-1 rounded-full bg-gray-800 text-orange-300 text-[11px] font-bold flex items-center gap-1 shadow">
+                <PhoneCall className="w-3 h-3" /> Quote Required
+              </span>
+            )}
+          </div>
+        </div>
 
-            {/* Image Indicators */}
-            {product.images.length > 1 && (
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1 z-10">
-                {product.images.map((_, index) => (
+        <div className="p-5">
+          {/* Title & size */}
+          <h3 className="text-lg font-bold text-gray-900 group-hover:text-[#db532a] transition-colors leading-snug mb-0.5">
+            {product.name}
+          </h3>
+          <p className="text-[11px] font-semibold text-gray-400 mb-2">
+            {product.size}
+          </p>
+          <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed mb-4">
+            {product.description}
+          </p>
+
+          {/* Variant Selector — only shown if > 1 variant */}
+          {variantCount > 1 && (
+            <div className="mb-4">
+              <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
+                Branding Option:
+              </label>
+              <div className={`grid ${gridCols} gap-1.5 p-1 bg-gray-100 rounded-xl border border-gray-200`}>
+                {product.variants.map((variant, idx) => (
                   <button
-                    key={index}
-                    onClick={() => setCurrentImageIndex(index)}
-                    className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                      index === currentImageIndex ? 'bg-white' : 'bg-white/50'
-                    }`}
-                    aria-label={`Go to image ${index + 1}`}
-                  />
+                    key={idx}
+                    onClick={() => { setSelectedVariantIdx(idx); setBundleQuantity(1); }}
+                    className={`py-2 px-1 text-center rounded-lg text-xs font-bold transition-all ${selectedVariantIdx === idx
+                      ? 'bg-[#db532a] text-white shadow-sm'
+                      : 'text-gray-700 hover:bg-gray-200/80'
+                      }`}
+                  >
+                    {variant.type}
+                  </button>
                 ))}
               </div>
-            )}
-            {hasDiscount && (
-              <div className="absolute top-3 left-2 bg-red-600 text-white px-2 py-1 rounded-md text-sm font-bold">
-                {product.discounts.seasonal.percentage}% OFF
+            </div>
+          )}
+
+          {/* Pricing / MOQ display card */}
+          <div className={`p-4 rounded-2xl space-y-2 ${isQuoteOnly
+            ? 'bg-gray-50 border border-gray-200'
+            : 'bg-orange-50/70 border border-orange-200/80'
+            }`}>
+            {isQuoteOnly ? (
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-gray-700">
+                  <Tag className="w-4 h-4 text-[#db532a]" />
+                  <span className="text-sm font-bold">Price: Contact Us for Custom Quote</span>
+                </div>
+                <p className="text-xs text-gray-500 leading-relaxed">
+                  {selectedVariant.moqText}
+                </p>
               </div>
+            ) : (
+              <>
+                <div className="flex items-baseline justify-between">
+                  <div>
+                    <span className="text-xs text-gray-500">Unit Price: </span>
+                    <span className="text-2xl font-extrabold text-[#db532a]">
+                      KSh {pricingInfo.unitPrice?.toFixed(1)}
+                    </span>
+                    <span className="text-xs text-gray-500"> / piece</span>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white text-[#db532a] border border-orange-200 shrink-0">
+                    {selectedVariant.badge || selectedVariant.type}
+                  </span>
+                </div>
+
+                <div className="pt-2 border-t border-orange-200/60 flex items-center justify-between text-xs">
+                  <span className="text-gray-600 font-medium">MOQ / Pack:</span>
+                  <span className="font-bold text-gray-900 text-right max-w-[55%]">{selectedVariant.moqText}</span>
+                </div>
+
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-gray-600 font-medium">Est. Pack Total:</span>
+                  <span className="font-extrabold text-gray-900">
+                    {pricingInfo.bundlePrice != null
+                      ? `KSh ${pricingInfo.bundlePrice.toLocaleString()}`
+                      : 'Contact us for MOQ total'}
+                  </span>
+                </div>
+              </>
             )}
           </div>
 
-      {/* Product Info */} 
-      <div className="mt-3 flex-grow flex flex-col"> {/* Increased margin-top */} 
-        <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100 group-hover:text-primary transition-colors mb-1"> {/* Increased font size and margin-bottom */} 
-          {product.name}
-        </h3>
-        <div className="flex items-baseline gap-1.5 flex-wrap mb-2"> {/* Added margin-bottom */} 
-          <p className={`text-base font-semibold ${hasDiscount ? 'text-red-600 dark:text-red-500' : 'text-gray-900 dark:text-white'}`}>
-            {formatCurrency(discountedPrice)}
-          </p>
-          {hasDiscount && (
-            <p className="text-xs text-gray-500 dark:text-gray-400 line-through">
-              {formatCurrency(product.priceBase)}
-            </p>
+          {/* Volume Tier pricing selector */}
+          {!isQuoteOnly && selectedVariant.tierPricing && (
+            <div className="mt-3 p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+              <div className="flex justify-between items-center text-[11px] font-bold text-gray-700">
+                <span>Volume Discounts:</span>
+                <span className="text-[#db532a]">
+                  Save up to {((1 - selectedVariant.tierPricing[selectedVariant.tierPricing.length - 1].pricePerUnit / selectedVariant.tierPricing[0].pricePerUnit) * 100).toFixed(0)}%
+                </span>
+              </div>
+              <div className={`grid gap-1.5 text-[11px] ${selectedVariant.tierPricing.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                {selectedVariant.tierPricing.map((tier, tIdx) => (
+                  <button
+                    key={tIdx}
+                    onClick={() => setBundleQuantity(tier.minBundles)}
+                    className={`p-1.5 rounded-lg border text-center transition-all ${bundleQuantity === tier.minBundles
+                      ? 'border-[#db532a] bg-orange-100/80 text-[#db532a] font-bold'
+                      : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                      }`}
+                  >
+                    <div className="font-semibold leading-tight">{tier.label}</div>
+                    <div className="font-bold text-gray-900">KSh {tier.pricePerUnit}/pc</div>
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
-        </div>
-         {product.inventory?.stock === 0 && (
-          <p className="text-xs text-red-500 mb-2">Out of Stock</p> // Added margin-bottom
-         )} 
 
-        {/* Get Quote Button */} 
-        <div className="mt-auto pt-2"> {/* Push button to bottom */} 
-          <button 
-            onClick={handleGetQuote}
-            disabled={product.inventory?.stock === 0} // Optionally disable if out of stock
-            className="w-full text-green-600 text-sm font-medium py-2 px-4 rounded-full shadow-sm border-[1px] border-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2" // Added flex, items-center, justify-center, gap-2
-          >
-            <FaWhatsapp className="w-4 h-4 " /> {/* Added WhatsApp Icon */} 
-            Order via WhatsApp
-          </button>
+          {/* Feature list */}
+          <div className="mt-4 pt-3 border-t border-gray-100">
+            <ul className="space-y-1.5 text-xs text-gray-600">
+              {product.features.map((feat, fIdx) => (
+                <li key={fIdx} className="flex items-start gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
 
-      {/* Add keyframes directly if not in global CSS or Tailwind config */} 
-      <style jsx global>{`
-        @keyframes ping-slow {
-          0% { transform: scale(1); opacity: 0.5; }
-          75%, 100% { transform: scale(1.5); opacity: 0; }
-        }
-        .animate-ping-slow {
-          animation: ping-slow 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
-        }
-      `}</style>
+      {/* WhatsApp Inquiry CTA */}
+      <div className="px-5 pb-5 pt-0">
+        <button
+          onClick={handleWhatsAppInquiry}
+          className={`w-full py-3.5 px-4 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${isQuoteOnly
+            ? 'bg-gray-900 hover:bg-gray-700 text-white'
+            : 'bg-[#db532a] hover:bg-[#c2441f] text-white'
+            }`}
+        >
+          <MessageCircle className="w-4 h-4" />
+          <span>
+            {isQuoteOnly ? 'Inquire on WhatsApp for a Quote' : 'Order / Inquire on WhatsApp'}
+          </span>
+        </button>
+      </div>
+
     </div>
   );
-} 
+};
+
+export default ProductCard;

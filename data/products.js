@@ -581,7 +581,7 @@ export const products = [
         variants: [
             {
                 type: 'Branded',
-                pricePerUnit: 6.0,
+                pricePerUnit: 8.0,
                 moqText: 'Contact us for MOQ details',
                 moqUnits: null,
                 unitType: 'sleeves',
@@ -591,7 +591,7 @@ export const products = [
             }
         ],
         features: [
-            'KSh 6 per sleeve — custom branded',
+            'KSh 8 per sleeve — custom branded',
             'Fits both plastic cold cups & hot coffee cups',
             'Full-colour logo & brand name print',
             'Insulated grip — keeps hands comfortable'

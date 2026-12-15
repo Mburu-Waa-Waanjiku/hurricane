@@ -1,11 +1,10 @@
-import { ThemeToggle } from '../components/ThemeToggle';
 import HomePage from '../components/HomePage';
 
 export const metadata = {
-  title: `Unlock Your Brand's Potential: Web Design, Digital Marketing, Graphic Design, Branding & Merchandising, SEO & Print Services - Hurricane Teck & Marketing Solutions, Nairobi, Kenya`,
-  description: `Hurricane Teck & Marketing Solutions, Nairobi's trusted partner since Oct 2022, helps businesses thrive. We offer digital marketing consulting, marketing strategies, and branding solutions including printing services (roll-up/teardrop banners, backdrops, business cards, flyers, branded merchandise). We specialize in web design, social media marketing, SEO (Search Engine Optimization), and graphic design for both digital and print needs. Unlock your brand's potential with us!`,
+  title: `Hurricane Food Packaging - Custom Food Packages & Branding Solutions Ruiru, Kenya`,
+  description: `Hurricane Food Packaging offers low MOQ custom food package branding for restaurants, cafes, and ready food businesses. Greaseproof pouches, burger pouches, wrappers, and takeaway bags manufactured in Ruiru, Kenya.`,
   alternates: {
-    canonical: 'https://www.hurricaneteck.co.ke'
+    canonical: 'https://hurricanefoodpackaging.co.ke'
   },
   icons: {
     icon: '/h.png',
@@ -14,35 +13,38 @@ export const metadata = {
   }
 };
 
-// ✅ Just a regular helper (not exported)
 function generateJsonLd() {
   return {
     __html: JSON.stringify({
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Hurricane Teck & Marketing Solutions",
+      "@type": "Organization",
+      "name": "Hurricane Food Packaging",
       "alternateName": [
-        "Hurricane Tech & Marketing Solutions",
-        "Hurricaneteck & Marketing Solutions",
-        "Hurricaneteck"
+        "Hurricane Packaging",
+        "Hurricane Food Packaging Kenya"
       ],
-      "url": process.env.NEXT_PUBLIC_APP_URL,
-      "description": `Hurricane Teck & Marketing Solutions, Nairobi's trusted partner since Oct 2022, helps businesses thrive. We offer digital marketing consulting, marketing strategies, and branding solutions including printing services (roll-up/teardrop banners, backdrops, business cards, flyers, branded merchandise). We specialize in web design, social media marketing, SEO (Search Engine Optimization), and graphic design for both digital and print needs. Unlock your brand's potential with us!`
+      "url": "https://hurricanefoodpackaging.co.ke",
+      "logo": "https://hurricanefoodpackaging.co.ke/h.png",
+      "foundingDate": "2025",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Ruiru Town",
+        "streetAddress": "Nyongo Plaza",
+        "addressCountry": "KE"
+      },
+      "description": `Hurricane Packaging is a company founded in 2025 with the intention to serve ambitious medium sized brands that want to express, grow and market their brand with reasonable budget without having to pour alot of effort and funds on high moqs and high risk production while maintaing the highest quality of work that brings them out as premium brands.`
     })
   };
 }
 
 export default function Home() {
   return (
-    <div className="flex flex-col p-0 relative">
-
-      {/* ✅ Add JSON-LD inside <script> */}
+    <main className="min-h-screen bg-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={generateJsonLd()}
       />
-
       <HomePage />
-    </div>
+    </main>
   );
 }

@@ -201,7 +201,11 @@ function ProductDetail({ product, onClose }) {
       selectedVariant.tierPricing.find(
         (t) => bundleQuantity >= t.minBundles && bundleQuantity <= t.maxBundles
       ) || selectedVariant.tierPricing[selectedVariant.tierPricing.length - 1];
-    return { unitPrice: tier.pricePerUnit, bundlePrice: tier.bundlePrice * bundleQuantity, tierLabel: tier.label };
+    const computedBundlePrice =
+      tier.totalPrice != null
+        ? tier.totalPrice
+        : tier.bundlePrice * bundleQuantity;
+    return { unitPrice: tier.pricePerUnit, bundlePrice: computedBundlePrice, tierLabel: tier.label };
   };
 
   const pricing = getPricingInfo();
@@ -467,6 +471,7 @@ export default function ShopPage() {
         {selectedProduct && (
           <div className="mb-8">
             <ProductDetail
+              key={selectedProduct.id}
               product={selectedProduct}
               onClose={() => setSelectedProduct(null)}
             />

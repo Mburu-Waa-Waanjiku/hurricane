@@ -6,25 +6,25 @@ import { StateProvider } from '../utils/StateContext';
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
-  metadataBase: new URL('https://hurricaneteck.co.ke'),
+  metadataBase: new URL('https://hurricanefoodpackaging.co.ke'),
   title: {
-    default: "Hurricane Teck - Web Design, Marketing & Software Solutions Kenya",
-    template: "%s | Hurricane Teck"
+    default: "Hurricane Food Packaging - Custom Food Branding & Packaging Ruiru, Kenya",
+    template: "%s | Hurricane Food Packaging"
   },
-  description: "Leading web design, digital marketing, and software development company in Kenya. CRM, WhatsApp Bulk SMS, Virtual Tours, and Marketing Services in Nairobi.",
+  description: "Hurricane Food Packaging offers low MOQ custom food package branding for restaurants, cafes, and ready food businesses in Kenya. Greaseproof pouches, burger pouches, A4/A3 wrappers, and takeaway bags manufactured in Ruiru.",
   keywords: [
-    "web design Kenya",
-    "digital marketing Nairobi",
-    "CRM software Kenya",
-    "WhatsApp bulk SMS",
-    "virtual tours real estate",
-    "website developers Ruiru",
-    "marketing services Kenya",
-    "business websites"
+    "food packaging Kenya",
+    "custom food packaging Nairobi",
+    "greaseproof pouches Kenya",
+    "burger pouches Kenya",
+    "takeaway bags Ruiru",
+    "branded food packaging low MOQ",
+    "food package branding Kenya",
+    "restaurant packaging Kenya"
   ],
-  authors: [{ name: "Hurricane Teck" }],
-  creator: "Hurricane Teck",
-  publisher: "Hurricane Teck",
+  authors: [{ name: "Hurricane Food Packaging" }],
+  creator: "Hurricane Food Packaging",
+  publisher: "Hurricane Food Packaging",
   formatDetection: {
     email: false,
     address: false,
@@ -33,25 +33,24 @@ export const metadata = {
   openGraph: {
     type: "website",
     locale: "en_KE",
-    url: "https://hurricaneteck.co.ke",
-    siteName: "Hurricane Teck",
-    title: "Hurricane Teck - Web Design, Marketing & Software Solutions Kenya",
-    description: "Leading web design, digital marketing, and software development company in Kenya.",
+    url: "https://hurricanefoodpackaging.co.ke",
+    siteName: "Hurricane Food Packaging",
+    title: "Hurricane Food Packaging - Custom Food Branding & Packaging Ruiru, Kenya",
+    description: "Low MOQ custom food packaging for restaurants and ready-food businesses. Manufactured in Ruiru, Kenya.",
     images: [
       {
-        url: "/og-image.jpg", // Add your OG image to public folder
+        url: "/h.png",
         width: 1200,
         height: 630,
-        alt: "Hurricane Teck",
+        alt: "Hurricane Food Packaging",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hurricane Teck - Web Design, Marketing & Software Solutions Kenya",
-    description: "Leading web design, digital marketing, and software development company in Kenya.",
-    images: ["/og-image.jpg"],
-    creator: "@hurricaneteck", // Add your Twitter handle
+    title: "Hurricane Food Packaging - Custom Food Branding & Packaging",
+    description: "Low MOQ custom food packaging for restaurants and ready-food businesses. Manufactured in Ruiru, Kenya.",
+    images: ["/h.png"],
   },
   robots: {
     index: true,
@@ -64,15 +63,10 @@ export const metadata = {
       'max-snippet': -1,
     },
   },
-  verification: {
-    google: "YOUR_GOOGLE_VERIFICATION_CODE", // Get from Google Search Console
-    // yandex: "YOUR_YANDEX_CODE",
-    // bing: "YOUR_BING_CODE",
-  },
   alternates: {
-    canonical: "https://hurricaneteck.co.ke",
+    canonical: "https://hurricanefoodpackaging.co.ke",
   },
-  category: "technology",
+  category: "food packaging",
 };
 
 export default function RootLayout({ children }) {
